@@ -1,0 +1,46 @@
+{
+  "timestamp_utc": "2026-11-30T15:22:00Z",
+  "s3_bucket": "s3://hyperliquid-archive",
+  "bucket_type": "Requester-Pays (AWS S3)",
+  "aws_cli_access_command": "aws s3 ls s3://hyperliquid-archive/ --request-payer requester",
+  "bucket_structure": {
+    "l2_order_book_snapshots": "market_data/[date]/[hour]/l2Book/[coin].lz4 (LZ4 compressed order book depth)",
+    "asset_contexts": "asset_ctxs/[date].csv.lz4 (LZ4 compressed perpetual funding, OI, mark price)",
+    "node_level_data": "s3://hl-mainnet-node-data (node_fills_by_block, explorer_blocks, misc_events_by_block)"
+  },
+  "upload_cadence_and_coverage": {
+    "cadence": "Monthly batch dumps (typically uploaded once per month; not real-time)",
+    "date_coverage": "Late 2023 (post-mainnet launch) through present",
+    "known_limitations": "Historical data gaps between monthly snapshots; no spot asset data; LZ4 decompression required"
+  },
+  "local_environment_audit": {
+    "aws_billing_credentials_configured": false,
+    "http_access_without_credentials": "HTTP 403 Forbidden (Access Denied without requester-pays billing authorization)",
+    "historical_quote_level_l2_available_locally": false,
+    "local_data_holdings": [
+      "data/btc_1sec_nov2026.parquet (2,073,600 1s bars Binance Spot)",
+      "data/binance_perp_trades_2026-11-24.parquet (5,901,953 raw tick trades Binance Perp)",
+      "data/btc_1m_synced_nov2026.parquet (4,045 1m candle bars Binance Perp, Spot, HL Perp)",
+      "data/live_forward_log.parquet (92 5m bars synchronized live gateway)"
+    ]
+  },
+  "markout_curve_feasibility": {
+    "feasible_on_local_historical_sample": false,
+    "reason": "Multi-year quote-level L2 depth books around all 125 historical macro events require downloading terabytes of LZ4 dumps from requester-pays S3 with AWS billing credentials.",
+    "verdict": "MANDATORY_RETRACTIONS_EXECUTED"
+  },
+  "retractions_executed": {
+    "executable_alpha": {
+      "status": "RETRACTED",
+      "reason": "Without quote-level L2 markout curves across 1s-60s around historical macro events, post-fee net execution profitability cannot be asserted."
+    },
+    "data_moat": {
+      "status": "RETRACTED",
+      "reason": "Hyperliquid data is publicly accessible via requester-pays S3 and public REST/WS APIs. The forward logger is a streaming replication client, not a proprietary data moat."
+    },
+    "margin_model": {
+      "status": "RETRACTED",
+      "reason": "Intraday dynamic volatility bands do not set clearinghouse margin schedules or liquidation boundaries. Exchange margin rules are fixed and governed by clearinghouse risk tiers."
+    }
+  }
+}

@@ -319,6 +319,82 @@ def test_lo_mackinlay_variance_ratio_engine():
     assert bars[0] == 100.0
 
 
+def test_multiple_testing_holm_and_whites_reality_check():
+    """Verify Holm step-down method, White's reality check, and 39-trial registry."""
+    from scripts.run_multiple_testing_audit import (
+        build_39_trials_registry,
+        compute_holm_step_down,
+        compute_whites_reality_check
+    )
+
+    trials = build_39_trials_registry()
+    assert len(trials) == 39, f"Expected exactly 39 trials in registry, got {len(trials)}"
+
+    # Check London Close trial in registry
+    lon_trial = [t for t in trials if t["trial_id"] == 39][0]
+    assert lon_trial["name"] == "HAR_Plus_London_Close_16_17UTC"
+    assert lon_trial["status"] == "hypothesis-generating"
+    assert np.isclose(lon_trial["nominal_p"], 0.0181)
+
+    # Evaluate Holm step-down
+    evaluated = compute_holm_step_down(trials, alpha=0.05)
+    assert len(evaluated) == 39
+    bonf_thresh = 0.05 / 39.0
+
+    # Ensure London close fails Bonferroni and Holm
+    lon_eval = [t for t in evaluated if t["trial_id"] == 39][0]
+    assert lon_eval["bonferroni_rejected"] is False
+    assert lon_eval["holm_rejected"] is False
+    assert lon_eval["nominal_p"] > bonf_thresh
+
+    # Test White's Reality Check on mock loss differentials
+    np.random.seed(42)
+    T = 100
+    K = 5
+    mock_diffs = np.random.normal(0, 0.02, size=(T, K))
+    wrc_res = compute_whites_reality_check(mock_diffs, b_iter=100, seed=42)
+    assert 0.0 <= wrc_res["p_val_wrc"] <= 1.0
+    assert wrc_res["t_observations"] == T
+    assert wrc_res["k_candidates"] == K
+
+
+def test_london_close_frozen_forward_barrier():
+    """Verify temporal barrier guard preventing historical data leakage into forward test."""
+    from scripts.forward_test_london_close import (
+        validate_forward_data_barrier,
+        FROZEN_TIME_BARRIER_UTC,
+        run_forward_test
+    )
+    from btc_pipeline.london_close_feature import FEATURE_STATUS, FROZEN_MODEL_SPEC
+
+    assert FEATURE_STATUS == "hypothesis-generating"
+    assert FROZEN_MODEL_SPEC["status"] == "hypothesis-generating"
+
+    # 1. Historical dates on or before 2026-11-30 must be rejected
+    invalid_dates = pd.Series([
+        "2026-11-25 12:00:00",
+        "2026-11-30 23:59:59",
+        "2026-11-01 00:00:00"
+    ])
+    with pytest.raises(AssertionError) as exc_info:
+        validate_forward_data_barrier(invalid_dates)
+    assert "STRICT TEMPORAL BARRIER VIOLATION" in str(exc_info.value)
+
+    # 2. Forward dates strictly after 2026-11-30 must pass
+    valid_dates = pd.Series([
+        "2026-12-01 00:00:01",
+        "2026-12-05 16:30:00"
+    ])
+    validate_forward_data_barrier(valid_dates)
+
+    # 3. Test forward test execution in simulation mode
+    res = run_forward_test(simulate_forward_bars=True)
+    assert res["n_forward_days"] > 0
+    assert "qlike_advantage" in res
+    assert res["status"] == "hypothesis-generating_live_evaluation"
+
+
+
 
 
 

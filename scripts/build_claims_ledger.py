@@ -220,8 +220,8 @@ claims = [
     # 4. London Close (16:00-17:00 UTC) Regime
     {
         "claim_text": "London Close (16:00-17:00 UTC) log RV in-sample OLS regression t-stat",
-        "value": "t = +2.364, p = 0.0181",
-        "source_script": "scripts/backtest_london_close_feature.py",
+        "value": "t = +2.364, p = 0.0181 (Classified as hypothesis-generating)",
+        "source_script": "scripts/run_multiple_testing_audit.py",
         "sample": "N=1,423 daily sessions | 2023-01-01 to 2026-11-23",
         "evaluation_type": "daily-vol",
         "status": "verified"
@@ -236,10 +236,18 @@ claims = [
     },
     {
         "claim_text": "London Close feature is a proven ex-ante predictive alpha feature",
-        "value": "p = 0.0181",
-        "source_script": "None (Fails Bonferroni 0.05/39=0.00128 and fails OOS DM test)",
-        "sample": "N=1,423 in-sample / N=917 OOS",
+        "value": "Nominal p = 0.0181 (t = +2.364). Fails Bonferroni (0.05/39=0.00128) and Holm step-down (k=16, thresh=0.00208). Out-of-sample DM = +1.0479 (p = 0.2950). Classified as hypothesis-generating only.",
+        "source_script": "scripts/run_multiple_testing_audit.py",
+        "sample": "N=1,423 in-sample / N=917 OOS | M=39 family trials",
         "evaluation_type": "daily-vol",
+        "status": "retracted"
+    },
+    {
+        "claim_text": "Dynamic volatility bands set clearinghouse margin schedules",
+        "value": "Retracted: Exchange margin rules and liquidation thresholds are fixed schedules set by clearinghouse risk tiers, not statistical volatility bands.",
+        "source_script": "None (Deleted per audit requirements; see docs/03_full_day_intraday_prediction.md)",
+        "sample": "N/A",
+        "evaluation_type": "5m-band",
         "status": "retracted"
     },
 
@@ -302,8 +310,16 @@ claims = [
     },
     {
         "claim_text": "Forward logger represents a proprietary data moat",
-        "value": "Data moat claim",
-        "source_script": "None (Public requester-pays S3 buckets exist: s3://hyperliquid-archive)",
+        "value": "Retracted: Hyperliquid historical data is public via requester-pays s3://hyperliquid-archive and public REST/WS APIs. Forward logger is a streaming client, not a proprietary data moat.",
+        "source_script": "None (Verified from results/s3_archive_audit.json)",
+        "sample": "N/A",
+        "evaluation_type": "lead-lag",
+        "status": "retracted"
+    },
+    {
+        "claim_text": "Executable alpha from cross-venue macro lead signals on Hyperliquid",
+        "value": "Retracted: Quote-level L2 depth books around historical macro events are unavailable locally without AWS billing access to requester-pays s3://hyperliquid-archive. Post-fee execution profitability unverified.",
+        "source_script": "None (Deleted per audit requirements; see results/s3_archive_audit.json)",
         "sample": "N/A",
         "evaluation_type": "lead-lag",
         "status": "retracted"

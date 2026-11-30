@@ -180,7 +180,7 @@ The following table reports empirical metrics evaluated against the live multi-v
 | **Optimal Institutional Role** | Active market-making and pricing | Tail-risk and option strike stops | Legacy baseline |
 
 > [!TIP]
-> **Operational Synergy:** Institutional trading desks run both models simultaneously: Approach 1 supplies the **centerline pricing and execution spread** ($\pm 62\text{ USD}$), while Approach 2 sets the **liquidation stop-loss and dynamic margin boundary** ($\pm 180\text{ USD}$).
+> **Operational Synergy:** Institutional trading desks run both models simultaneously: Approach 1 supplies the **centerline pricing and execution spread** ($\pm 62\text{ USD}$), while Approach 2 provides the **short-horizon volatility corridor** ($\pm 180\text{ USD}$). Exchange margin schedules and liquidation thresholds are fixed and governed strictly by exchange clearinghouse collateral tiers.
 
 ---
 

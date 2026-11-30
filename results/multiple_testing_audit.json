@@ -1,0 +1,28 @@
+{
+  "timestamp_utc": "2026-11-30T09:50:54.063001+00:00",
+  "family_size_m": 39,
+  "alpha": 0.05,
+  "bonferroni_threshold": 0.001282051282051282,
+  "london_close_feature_audit": {
+    "trial_id": 39,
+    "feature_name": "HAR_Plus_London_Close_16_17UTC",
+    "relabel_status": "hypothesis-generating",
+    "in_sample_stat": "t = +2.364, p = 0.0181 (N=1,423 days)",
+    "nominal_p": 0.0181,
+    "survives_bonferroni": false,
+    "holm_step_rank": 16,
+    "holm_threshold": 0.0020833333333333333,
+    "survives_holm": false,
+    "oos_917d_dm_stat": 1.0479,
+    "oos_917d_p_value": 0.295,
+    "verdict": "Hypothesis-generating only; unconfirmed out-of-sample; fails multiple-testing corrections."
+  },
+  "whites_reality_check": {
+    "V_bar": 0.13782083385509017,
+    "p_val_wrc": 0.0005,
+    "best_candidate_idx": 1,
+    "b_bootstrap_iterations": 2000,
+    "t_observations": 889,
+    "k_candidates": 5
+  }
+}
