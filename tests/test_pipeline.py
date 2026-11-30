@@ -394,6 +394,130 @@ def test_london_close_frozen_forward_barrier():
     assert res["status"] == "hypothesis-generating_live_evaluation"
 
 
+# ==============================================================================
+# AUDIT REGRESSION GUARDS TEST SUITE
+# ==============================================================================
+def test_guard_n_reported_with_coverage():
+    """Verify guard asserting that sample size N is reported with every coverage test."""
+    from btc_pipeline.guards import assert_n_reported_with_coverage
+
+    # 1. Valid records with positive N
+    valid_rec_1 = {"target": 68.3, "coverage": 64.6, "N": 384334}
+    assert assert_n_reported_with_coverage(valid_rec_1) == 384334
+
+    valid_rec_2 = {"target": 80.0, "coverage": 80.8, "oos_days": 250}
+    assert assert_n_reported_with_coverage(valid_rec_2) == 250
+
+    # 2. Rejection of missing N
+    invalid_rec_missing = {"target": 68.3, "coverage": 64.6, "kupiec_p": 0.48}
+    with pytest.raises(AssertionError) as exc_info:
+        assert_n_reported_with_coverage(invalid_rec_missing)
+    assert "Coverage record does not report sample size N" in str(exc_info.value)
+
+    # 3. Rejection of non-positive N
+    invalid_rec_zero = {"target": 68.3, "coverage": 64.6, "N": 0}
+    with pytest.raises(AssertionError) as exc_info:
+        assert_n_reported_with_coverage(invalid_rec_zero)
+    assert "not strictly positive" in str(exc_info.value)
+
+    # 4. Check all records in walkforward_5m_band_evaluation.json
+    wf_path = Path("results/walkforward_5m_band_evaluation.json")
+    if wf_path.exists():
+        import json
+        with open(wf_path) as f:
+            d = json.load(f)
+        for section in ["overall_evaluation", "regime_breakdown", "quarterly_breakdown"]:
+            for item in d[section]:
+                n = assert_n_reported_with_coverage(item)
+                assert n > 0
+
+
+def test_guard_hac_bandwidth():
+    """Verify guard computing Newey-West bandwidth dynamically from T via floor(4*(T/100)^(2/9))."""
+    from btc_pipeline.guards import compute_and_assert_hac_bandwidth
+
+    # T=889 must yield 6
+    assert compute_and_assert_hac_bandwidth(889, expected_bw=6) == 6
+    # T=917 must yield 6
+    assert compute_and_assert_hac_bandwidth(917, expected_bw=6) == 6
+    # T=100 must yield 4
+    assert compute_and_assert_hac_bandwidth(100, expected_bw=4) == 4
+    # T=1000 must yield 6
+    assert compute_and_assert_hac_bandwidth(1000, expected_bw=6) == 6
+
+    # Rejection of invalid expected bandwidth
+    with pytest.raises(AssertionError):
+        compute_and_assert_hac_bandwidth(889, expected_bw=2)  # Reject old incorrect bandwidth of 2
+
+    # Rejection of non-positive T
+    with pytest.raises(AssertionError):
+        compute_and_assert_hac_bandwidth(0)
+
+
+def test_guard_dst_alignment_of_macro_events():
+    """Verify guard asserting zero DST alignment error across all pre-registered macro events."""
+    from btc_pipeline.guards import assert_dst_correct_macro_calendar
+
+    cal_path = Path("data/macro_events_calendar.json")
+    assert_dst_correct_macro_calendar(cal_path)
+
+    # Specific spotlight verification:
+    import json
+    with open(cal_path) as f:
+        d = json.load(f)
+    events = d["events"] if isinstance(d, dict) and "events" in d else d
+
+    # EDT event (July 2024 CPI): 08:30 Eastern = 12:30 UTC
+    edt_events = [e for e in events if e.get("release_date_ny") == "2024-07-11" or e.get("date") == "2024-07-11"]
+    assert len(edt_events) == 1
+    assert edt_events[0].get("timestamp_utc", edt_events[0].get("utc_timestamp")) == "2024-07-11 12:30:00 UTC"
+
+    # EST event (Jan 2024 CPI): 08:30 Eastern = 13:30 UTC
+    est_events = [e for e in events if e.get("release_date_ny") == "2024-01-11" or e.get("date") == "2024-01-11"]
+    assert len(est_events) == 1
+    assert est_events[0].get("timestamp_utc", est_events[0].get("utc_timestamp")) == "2024-01-11 13:30:00 UTC"
+
+
+def test_guard_mark_or_oracle_price_series():
+    """Verify strict guard rejecting mark and oracle price series."""
+    from btc_pipeline.guards import assert_not_mark_or_oracle
+
+    # 1. Reject forbidden tokens in series name
+    for forbidden in ["hl_mark_price", "oracle_price", "markPrice", "binance_oracle"]:
+        with pytest.raises(AssertionError):
+            assert_not_mark_or_oracle(forbidden)
+
+    # 2. Reject forbidden column in DataFrame
+    df_with_mark = pd.DataFrame({"binance_fut_close": [100.0], "hl_mark_price": [100.1]})
+    with pytest.raises(AssertionError):
+        assert_not_mark_or_oracle("binance_fut_close", df_with_mark)
+
+    # 3. Pass clean traded series
+    df_clean = pd.DataFrame({"binance_fut_close": [100.0], "hl_close": [100.1], "binance_spot_close": [100.05]})
+    assert_not_mark_or_oracle("binance_fut_close", df_clean)
+    assert_not_mark_or_oracle("hl_close", df_clean)
+
+
+def test_guard_unregistered_claims_in_docs():
+    """Verify guard asserting that all doc claims are cataloged in claims_ledger.csv."""
+    from btc_pipeline.guards import assert_all_doc_claims_in_ledger, validate_mock_doc_against_ledger
+
+    ledger_path = Path("results/claims_ledger.csv")
+    doc_paths = [Path("README.md"), Path("Master.md")]
+
+    res = assert_all_doc_claims_in_ledger(doc_paths, ledger_path)
+    assert res["total_claims_in_ledger"] >= 39
+    assert res["verified_claims"] > 0
+    assert res["retracted_claims"] > 0
+
+    # Negative test case: reject doc text with bogus unregistered claims
+    bogus_doc = "Our proprietary system achieves a 99.4% win rate across all market regimes."
+    with pytest.raises(AssertionError) as exc_info:
+        validate_mock_doc_against_ledger(bogus_doc, ledger_path)
+    assert "Unregistered quantitative claim detected" in str(exc_info.value)
+
+
+
 
 
 
