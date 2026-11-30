@@ -269,6 +269,57 @@ def test_lead_lag_estimators_and_mark_price_assertion():
     assert shares["hasbrouck_is_m1_lower"] <= shares["hasbrouck_is_m1_upper"]
 
 
+def test_lo_mackinlay_variance_ratio_engine():
+    """Verify Lo-MacKinlay heteroskedasticity-robust z* statistic and trade-time bar builder."""
+    from btc_pipeline.variance_ratio_engine import lo_mackinlay_vr, build_trade_time_bars
+
+    np.random.seed(42)
+    # 1. Random Walk: null hypothesis should fail to reject (|z*| < 2.0, VR ~ 1.0)
+    T = 25000
+    rw_increments = np.random.normal(0, 0.01, T)
+    p_rw = np.cumsum(rw_increments)
+
+    res_rw_2 = lo_mackinlay_vr(p_rw, 2)
+    res_rw_5 = lo_mackinlay_vr(p_rw, 5)
+
+    assert np.isclose(res_rw_2["vr"], 1.0, atol=0.03)
+    assert abs(res_rw_2["z_stat"]) < 2.0
+    assert res_rw_2["p_val"] > 0.05
+    assert np.isclose(res_rw_5["vr"], 1.0, atol=0.05)
+    assert abs(res_rw_5["z_stat"]) < 2.0
+
+    # 2. Positively Autocorrelated Series (AR(1) with rho=0.15): should strongly reject null
+    r_ar = np.zeros(T)
+    for t in range(1, T):
+        r_ar[t] = 0.15 * r_ar[t-1] + np.random.normal(0, 0.01)
+    p_ar = np.cumsum(r_ar)
+
+    res_ar_2 = lo_mackinlay_vr(p_ar, 2)
+    assert res_ar_2["vr"] > 1.10
+    assert res_ar_2["z_stat"] > 5.0
+    assert res_ar_2["p_val"] < 1e-4
+    assert np.isclose(res_ar_2["rho_1"], 0.15, atol=0.03)
+
+    # 3. Negatively Autocorrelated Series (Roll Bid-Ask Bounce): VR < 1.0, z* < -5.0
+    r_bounce = np.zeros(T)
+    for t in range(1, T):
+        r_bounce[t] = -0.25 * r_bounce[t-1] + np.random.normal(0, 0.01)
+    p_bounce = np.cumsum(r_bounce)
+
+    res_bounce_2 = lo_mackinlay_vr(p_bounce, 2)
+    assert res_bounce_2["vr"] < 0.85
+    assert res_bounce_2["z_stat"] < -5.0
+    assert res_bounce_2["rho_1"] < -0.20
+
+    # 4. Trade-time bars
+    sample_prices = np.array([100.0, 101.0, 102.0, 103.0, 104.0])
+    sample_trades = np.array([20, 30, 50, 10, 40])
+    bars = build_trade_time_bars(sample_prices, trades_per_bar=50, trade_counts=sample_trades)
+    assert len(bars) >= 2
+    assert bars[0] == 100.0
+
+
+
 
 
 

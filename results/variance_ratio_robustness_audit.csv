@@ -1,0 +1,11 @@
+Series,N,rho_1,VR(2),z*(2),p(2),VR(5),z*(5),VR(10),z*(10),VR(60),z*(60)
+Binance Spot Executed Trades (1s Calendar),86399,+0.1188,1.1188,+14.68,0.00e+00,1.2673,+15.29,1.3271,+12.23,1.2975,+4.67
+Binance Spot Executed Trades (Trade-Time K=50),36981,+0.1302,1.1303,+15.01,0.00e+00,1.2873,+15.23,1.3278,+11.36,1.2648,+3.76
+Binance USD-M Futures Executed Trades (1s Calendar),86399,+0.0853,1.0854,+11.02,0.00e+00,1.1809,+11.01,1.2120,+8.61,1.1629,+2.81
+Binance USD-M Futures Executed Trades (Trade-Time K=50),118040,+0.3162,1.3162,+46.25,0.00e+00,1.7577,+57.95,2.0252,+57.98,2.2613,+35.73
+Hyperliquid L1 Executed Trades (1s Calendar),86399,+0.0437,1.0437,+7.71,1.22e-14,1.1392,+9.99,1.1868,+8.00,1.1566,+2.58
+Hyperliquid L1 Executed Trades (Trade-Time K=20),10753,+0.0323,1.0324,+1.85,6.36e-02,1.0214,+0.58,0.9879,-0.22,0.9110,-0.68
+Hyperliquid L1 Order Book Mid Quote ((Bid+Ask)/2) (1s Calendar),86399,-0.0022,0.9979,-0.63,5.29e-01,0.9936,-0.86,0.9945,-0.48,1.0132,+0.44
+Hyperliquid L1 Order Book Mid Quote ((Bid+Ask)/2) (Trade-Time K=1),86400,-0.0022,0.9979,-0.63,5.29e-01,0.9936,-0.85,0.9945,-0.48,1.0132,+0.44
+Binance Perp Raw Ticks (K=1 tick-by-tick),999999,-0.3830,0.6170,-13.70,0.00e+00,0.3727,-11.51,0.2856,-9.42,N/A,N/A
+Binance Spot Full 24-Day (1s Calendar),2073599,+0.0862,1.0862,+33.53,0.00e+00,1.2139,+39.20,1.2779,+33.77,1.3541,+18.33

@@ -1,0 +1,128 @@
+The pasted corrections are a good first draft, but they're a narrative, not evidence. Several new numbers appear with no sign they came from a run:
+
+- the recomputed DM of +1.52 (p = 0.128)
+- the calm and stress bps figures
+- "perp-to-perp lead collapses to sub-second"
+- the DST explanation for why only 18 events matched
+
+Your agent also agreed with every point ("100% right"). Agents do that, and some of my points were hedged guesses (the mark-price mechanism and the S3 archive). Make it verify, not agree.
+
+Two things in its answer need follow-up:
+- **The coverage tests came from one session.** The Kupiec and Christoffersen results came from 79 bars on Nov 25, which is after the 917-day window. So the "tightened by 72.8%" and pinball/Winkler numbers may also come from that one afternoon. Find out.
+- **The $395 explanation is internally inconsistent.** It says the half-width is 33.5 bps, but also that σ is about 46 bps at 150% annualized vol.
+
+Give your agent the prompts below in this order.
+
+## 0. Ground rules (paste first, keep in every session)
+
+```
+Rules for all work on this repo:
+1. Every number that appears in any doc, README, Master.md or pitch must be produced by a
+   script in this repo and written to results/*.json with: N, date range, seed, git commit.
+   Never write a statistic from memory or reasoning.
+2. Do not agree with review comments by default. For each one, test it against the code and
+   data first. Report "confirmed", "refuted" or "cannot determine", with evidence (file:line,
+   output). If a reviewer claim is about an external fact (Hyperliquid mark price definition,
+   S3 archive contents), verify it from docs or by actually listing the bucket.
+3. If a result gets weaker after a fix, report the weaker result. Do not tune until it recovers.
+4. Always report N, the units (log-return bps, not fixed dollars) and a confidence interval.
+5. Work in small commits. After each task, summarize what changed and which previously
+   claimed numbers are now invalid.
+```
+
+## 1. Claims ledger
+
+```
+Grep Master.md, README, results/*, docs/* and any pitch text for every quantitative claim.
+Create results/claims_ledger.csv with columns: claim_text, value, source_script, sample
+(N, start, end), evaluation_type (daily-vol / 5m-band / lead-lag / sim), status
+(verified / unverified / retracted). Mark as unverified anything with no script that
+regenerates it. Specifically trace where the 72.8% band reduction, the $58.08 to $40.32
+pinball loss, and the $1,682 to $512 Winkler score were computed, and report N for each.
+```
+
+## 2. Rebuild the intraday band evaluation on the full history
+
+```
+The Kupiec and Christoffersen results were run on only N=79 bars. Rebuild the 5-minute band
+evaluation as a proper walk-forward over the full historical sample (expanding calibration,
+no refit leakage). Report per quantile level (50, 68.3, 80, 95, 99): N, hit rate, Kupiec
+LR and p, Christoffersen independence and conditional coverage p. Do this overall, by regime
+and by calendar quarter. Express widths in log-return bps. Compare against EWMA, GARCH(1,1)-t,
+HAR-RV-scaled bands and a realized-vol-scaled band, using interval score or Winkler and
+pinball loss at several quantiles. State the horizon (5m ahead) in every table. Also report
+the width-reduction figure on this full sample. If it no longer holds, say so.
+```
+
+## 3. DM and HAC fix
+
+```
+Compute the Newey-West bandwidth in code from T instead of hardcoding it. Add a unit test
+showing that T=889 gives 6. Rerun all DM tests with bandwidths 3, 6 and 10 and with the
+Harvey-Leybourne-Newbold correction. Report the DM statistic, one- and two-sided p, and the
+loss function (QLIKE) in a table. Overwrite the old DM numbers in the ledger.
+```
+
+## 4. Price-discovery rebuild
+
+```
+Rebuild the lead-lag study. Requirements:
+- Document in code which price series each venue uses (trade, L2 mid, mark, candle close).
+  Do not use Hyperliquid mark or oracle prices. Add an assert that rejects them.
+- Primary pair: Binance USDT-M perp vs Hyperliquid perp (traded or L2 mid). Binance spot is
+  secondary.
+- Estimators: lagged cross-correlation with Hayashi-Yoshida, and Hasbrouck and
+  Gonzalo-Granger information share at 1s, 5s and 10s sampling. Report bounds.
+- Events: build a full pre-registered calendar file of ALL CPI, NFP and FOMC releases in the
+  sample, with times from zoneinfo America/New_York converted to UTC (DST-correct). Report
+  how many were included or excluded and why.
+- Define cascades using Binance perp price move and volume only. Do not use funding or basis.
+- Add placebo windows: same time of day on non-event days. Report per-event lead with
+  bootstrap CIs and a sign test.
+- Restrict to periods where Hyperliquid BTC liquidity is adequate, or show results by quarter.
+```
+
+## 5. Variance-ratio robustness
+
+```
+Recompute Lo-MacKinlay VR with the heteroskedasticity-robust z* statistic on: Binance spot
+trades, Binance perp trades, Hyperliquid trades, and Hyperliquid L2 mid. For each, use
+1s calendar bars and also trade-time bars. Report ρ1 and VR(q) by hour of day. If ρ1 is
+about 0.1 only on some series, say so and explain which.
+```
+
+## 6. Retractions, plus a forward test
+
+```
+Relabel the London Close feature as "hypothesis-generating". Record all 39 trials in a
+trial registry file and apply Holm and White's reality check over that full family. Freeze
+the feature definition now and write a forward-test script that evaluates it only on data
+after today.
+```
+
+## 7. Data and markout (only if the data exists)
+
+```
+List the Hyperliquid S3 archive (requester-pays) and report what it actually contains and
+its date coverage. If L2 and fills are available, compute quote-level markout curves at
+1s, 5s, 30s and 60s around macro events, with and without the lead signal. If not, delete
+the "executable alpha" and "data moat" claims from all docs. Delete the margin-model claim
+either way.
+```
+
+## 8. Regression tests that would have caught these
+
+```
+Add tests for: N reported with every coverage test, HAC bandwidth, DST alignment of event
+times, a guard against mark or oracle price series, and a guard that rejects any claim in the
+docs that does not appear in claims_ledger.csv.
+```
+
+## 9. Pitch rewrite (last)
+
+```
+Regenerate the pitch and README only from claims_ledger.csv rows marked "verified". For each
+retracted claim, add a one-line "what we found and why we changed it" note.
+```
+
+Do #1, #2 and #4 first, because they decide whether your headline claims survive. If the 72.8% reduction and the cross-venue lead hold on the full sample, you have a strong project. If they don't, you'll know now and not in an interview.

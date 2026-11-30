@@ -38,17 +38,17 @@ claims = [
     },
     {
         "claim_text": "Lo-MacKinlay Variance Ratio expansion from 1-second to 1-hour",
-        "value": "1.5157 (95% CI: [1.1825, 1.9529])",
-        "source_script": "btc_pipeline/audit_v4_pipeline.py",
-        "sample": "N=2,073,600 seconds (24 full days) | 2026-11-01 to 2026-11-25",
+        "value": "1.3541 on 1s calendar (z*=+18.33, p=0.00). Collapses to 0.6170 on tick trades (z*=-13.70) and 0.9979 on L2 mid (z*=-0.63, p=0.529)",
+        "source_script": "scripts/run_variance_ratio_study.py",
+        "sample": "N=2,073,599 seconds (Binance Spot) & 5,901,953 ticks (Binance Perp) | 2026-11-01 to 2026-11-25",
         "evaluation_type": "lead-lag",
         "status": "verified"
     },
     {
         "claim_text": "1-second return first-order autocorrelation rho_1 on Binance Spot trades",
-        "value": "+0.0997 (std: 0.0333, min: +0.0373, max: +0.1614)",
-        "source_script": "btc_pipeline/audit_v4_pipeline.py",
-        "sample": "N=2,073,600 seconds | 2026-11-01 to 2026-11-25",
+        "value": "+0.0862 full sample / +0.1188 on Nov 24 (z*=+33.53). 24-day hourly mean rho_1 = +0.1140 (min: -0.0576, max: +0.2390)",
+        "source_script": "scripts/run_variance_ratio_study.py",
+        "sample": "N=2,073,599 seconds across 24 full days | 2026-11-01 to 2026-11-25",
         "evaluation_type": "lead-lag",
         "status": "verified"
     },

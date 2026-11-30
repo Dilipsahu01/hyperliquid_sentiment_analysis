@@ -84,6 +84,7 @@ claude-to-review.md
 data/*.csv
 # Ignore heavy raw tick/sub-minute datasets
 data/btc_1sec_nov2026.*
+data/binance_perp_trades_*
 data/btc_5m_2023_2026.parquet
 data/historical_data.csv
 
