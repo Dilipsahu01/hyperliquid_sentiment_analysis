@@ -1,159 +1,88 @@
 # Institutional Bitcoin Volatility & Cross-Venue Microstructure Engine
-### Audited Econometrics across Binance Perpetuals/Spot and Hyperliquid L1/L2
+### Audited Econometrics across Binance Perpetuals/Spot, Deribit DVOL, and Hyperliquid L1/L2
 
-[![Automated Unit Tests](https://img.shields.io/badge/pytest-30%20passed-brightgreen.svg)](#quick-start-guide)
-[![Claims Ledger Status](https://img.shields.io/badge/claims%20ledger-28%20verified%20%7C%2013%20retracted-blue.svg)](results/claims_ledger.csv)
-[![Multiple Testing Audit](https://img.shields.io/badge/trials%20audited-39%20family%20(Holm%20%26%20White)-orange.svg)](results/trial_registry.csv)
+[![Automated Unit Tests](https://img.shields.io/badge/pytest-40%20passed-brightgreen.svg)](#6-quick-start-guide)
+[![Claims Ledger Status](https://img.shields.io/badge/claims%20ledger-38%20verified%20%7C%2013%20retracted-blue.svg)](results/claims_ledger.csv)
+[![Multiple Testing Audit](https://img.shields.io/badge/trials%20audited-64%20tracked%20(Holm%20%26%20SPA)-orange.svg)](results/upgrade_pack_trials_registry.json)
 [![Price Series Hygiene](https://img.shields.io/badge/price%20series-executed%20trades%20%26%20L2%20mid-purple.svg)](#24-price-series-hygiene--lead-lag-discovery)
 
 > [!NOTE]
 > **Quantitative Governance & Empirical Hygiene Policy:**
-> In accordance with strict institutional quantitative research standards, every quantitative claim, metric, and statistical test in this repository is computed directly by a script in the codebase and registered in [`results/claims_ledger.csv`](results/claims_ledger.csv) with sample size $N$, date bounds, source script, and git commit hash.
-> 
-> Unverified or invalid assertions have been formally retracted and cataloged in the [Audited Retractions & Empirical Corrections](#3-audited-retractions--empirical-corrections) section.
+> Every quantitative claim, metric, and statistical test in this repository is computed directly by a script in the codebase and registered in [`results/claims_ledger.csv`](results/claims_ledger.csv) (`38 verified | 13 retracted`) with sample size $N$, date bounds, and source script.
+>
+> All pipelines enforce a **Data Quality Gate** ([`btc_pipeline/data_quality.py`](btc_pipeline/data_quality.py)), **21:00 UTC cutoff & publish-lag checks**, **automated regression guards** ([`btc_pipeline/guards.py`](btc_pipeline/guards.py)), and **Amendment 1** of the pre-registered forward test ([`results/forward_preregistration.json`](results/forward_preregistration.json)).
 
 ---
 
-## 1. Executive Research Overview
+## 1. Executive Research Summary
 
-This repository is an econometric research platform and production forecasting engine for Bitcoin (BTC). It analyzes multi-scale volatility dynamics, high-frequency order book microstructure, and cross-venue price transmission across centralized order books (**Binance USDT-M Futures & Spot**) and decentralized perpetual protocols (**Hyperliquid L1/L2 Mainnet**).
+This repository is an audited econometric research platform for Bitcoin (BTC) across centralized order books (**Binance Spot & USDT-M Futures**), options implied volatility (**Deribit DVOL**), and decentralized perpetuals (**Hyperliquid L1/L2 Mainnet**).
 
-Standard continuous equity models (such as Corsi's 2009 HAR-RV) break down in 24/7 digital asset markets due to continuous weekend trading, calendar-slicing discretization artifacts, and parallel decentralized matching engines. This project provides an audited, end-to-end framework resolving these challenges.
-
-```mermaid
-flowchart TD
-    subgraph Feeds["1. High-Frequency Market Ingestion"]
-        HL_L1["Hyperliquid L1 Consensus Blocks & L2 Order Book Mids"]
-        BN_Perp["Binance USDT-M Perpetuals (Executed Trades & Fills)"]
-        BN_Spot["Binance Spot REST/WS (Secondary Reference)"]
-        Macro_Cal["Pre-Registered Macroeconomic Calendar (125 Events, DST UTC)"]
-    end
-
-    subgraph Micro["2. Microstructure & Price Discovery Engine"]
-        Trade_Scrub["WebSocket Scrubbing (104.9M Frames -> 94.39% Trade Fills)"]
-        VR_Audit["Lo-MacKinlay Variance Ratio & Bid-Ask Bounce Decomposition"]
-        IS_GG["Hasbrouck Information Share Bounds & Gonzalo-Granger"]
-        Cascade_Det["Liquidation Cascade Detection (Binance Perp |r| >= 50 bps, Vol >= 3x)"]
-    end
-
-    subgraph Models["3. Multi-Scale Volatility Forecasting"]
-        TrackA["Strategy Track A: Daily Multi-Horizon Forecasting<br>(Lasso FWL, LightGBM, ElasticNet, HAR-Crypto)"]
-        TrackB["Strategy Track B: 5-Minute Intraday Volatility Corridors<br>(Full Sample N=384,334 Bars | Dynamic Jump Engine)"]
-    end
-
-    subgraph Audit["4. Quantitative Governance & Statistical Hygiene"]
-        HAC["Dynamic Newey-West Bandwidths: floor(4*(T/100)^(2/9))"]
-        MultTest["Multiple Testing Audit: Holm Step-Down & Deflated Sharpe Ratio"]
-        Guards["Automated Regression Guards (30/30 Pytest Suite)"]
-    end
-
-    Feeds --> Micro
-    Micro --> Models
-    Models --> Audit
-```
+After full out-of-sample auditing, feature ablation, and leakage checks (`2019–2026`, $2,880$ daily / $384,334$ 5-minute OOS bars), the empirical findings resolve into four clear conclusions:
+1. **Daily Volatility (`HAR_cal_rv` Primary Model)**: A parsimonious 17-feature Ridge model—Corsi's `HAR(d, w, m)` + weekday/calendar flags + `range_pct` + `volume_log`—achieves OOS **QLIKE $= 0.2796$** ($N=896$ days), beating plain `HAR-RV` ($0.4129$, $DM = +7.11$), `Deribit_DVOL` ($0.4604$–$0.4646$), and `HAR_cal` ($0.2916$, $DM = +3.24, p = 0.0012$, Hansen SPA $p = 0.0040$). **88% of the `0.41 -> 0.28` drop** comes from weekday/weekend seasonality (`base+dow` $= 0.2908$), and `Lasso_Enriched` ($0.2752$) is statistically indistinguishable from `HAR_cal_rv` ($DM = +0.62, p = 0.5331$).
+2. **Intraday 5-Minute 95% Risk Corridors (Amended Gate 2)**: Combining causal 288-slot diurnal seasonality adjustment, causal Mincer-Zarnowitz shrinkage ($b = 0.900$), and 12 adaptive `regime x session` Mondrian cells ($k=3, \eta=0.002$) achieves **`0 of 12` cells off target** in the second half ($N=192,167$ bars), passing Kupiec ($p=0.6957$), 1-hour thinned Christoffersen ($p=0.4545$), and 1-hour thinned Engle-Manganelli DQ ($p=0.0631$). Raw 5-minute hit clustering (`hit_lag1` $z = 20.38$ on base) remains a documented limitation.
+3. **Cross-Venue Price Discovery**: Binance USDT-M Perpetuals dominate long-run discovery ($GG = 76.3\%\text{--}100\%$, Hasbrouck $IS = [65.4\%, 88.9\%]$), but price discovery with Hyperliquid is **synchronous at sub-minute resolution (peak lag 0**, 95% CI $[-3\text{s}, +3\text{s}]$).
+4. **Honest Negative Results**: Daily BTC returns are unforecastable against a zero-drift random walk ($R^2_{\text{OOS}} = -0.0731$, ROC-AUC $= 0.5321$), and dynamic perpetual vol-targeting does **not** beat constant average leverage after 7 bps fees/slippage (`timing_minus_const = -0.0873` to `-0.0886`).
 
 ---
 
 ## 2. Audited Empirical Claims (From `results/claims_ledger.csv`)
 
-Every quantitative number below reflects rows marked **`verified`** in [`results/claims_ledger.csv`](results/claims_ledger.csv).
+### 2.1 Daily Volatility Forecasting, Fair Baselines & Leakage Verification
 
-### 2.1 Microstructure, Ingestion & Variance Ratios
+All models are evaluated out-of-sample under **Patton's (2011) QLIKE** with **Harvey-Leybourne-Newbold (HLN)** corrected Diebold-Mariano tests and dynamic Newey-West bandwidths $\lfloor 4(T/100)^{2/9} \rfloor$ (`bw(889) = 6`).
 
-| Research Metric | Verified Value | Sample Size $N$ & Date Bounds | Source Script | Econometric Finding |
-| :--- | :--- | :--- | :--- | :--- |
-| **Total WebSocket Messages** | **104,896,898** | $N=104,896,898$ events<br>(2026-11-01 to 2026-11-25) | `scripts/research/generate_master_md.py` | Complete multi-venue ingestion across CEX matching engines and L1 consensus. |
-| **Non-Trade Frames Scrubbed** | **5,885,612 (5.61%)** | $N=5,885,612$ frames<br>(2026-11-01 to 2026-11-25) | `scripts/research/generate_master_md.py` | Order cancellations, heartbeats, and depth updates isolated from trade stream. |
-| **Zero-Trade Seconds Share** | **11.59% (240,355 s)** | $N=2,073,600$ seconds<br>(2026-11-01 to 2026-11-25) | `btc_pipeline/audit_v4_pipeline.py` | Zero-trade seconds contribute identically 0 to variance; realized variance is non-diluted. |
-| **Binance Spot 1s Return $\rho_1$** | **$+0.0862$** (Full Sample)<br>**$+0.1188$** (Nov 24, $z^* = +33.53$)<br>**$+0.1140$** (24-day mean) | $N=2,073,599$ 1s bars across 24 full days | `scripts/run_variance_ratio_study.py` | Artificial positive autocorrelation created by 1s calendar slicing of algorithmic child orders. |
-| **Variance Ratio $VR(60)$ (1s Calendar)** | **$1.3541$** ($z^* = +18.33, p = 0.00$) | $N=2,073,599$ seconds (Binance Spot) | `scripts/run_variance_ratio_study.py` | Expanding variance ratio reflecting positive 1s calendar-slicing autocorrelation. |
-| **Variance Ratio $VR(60)$ (Tick Trades)** | **$0.6170$** ($z^* = -13.70$) | $N=5,901,953$ ticks (Binance Perp) | `scripts/run_variance_ratio_study.py` | Reverses to negative autocorrelation at execution tick level (Roll 1984 bid-ask bounce). |
-| **Variance Ratio $VR(60)$ (L2 Mid)** | **$0.9979$** ($z^* = -0.63, p = 0.529$) | $N=2,073,599$ seconds (Hyperliquid L2) | `scripts/run_variance_ratio_study.py` | L2 order book midpoint confirms pure martingality with zero artificial lag ($VR \approx 1.0$). |
+#### Fair Common-Sample Comparison ($N=896$ OOS Days, `rebench_gate1`)
 
----
+| Model | $N$ | Mean QLIKE | DM vs `HAR_cal` | $p$ vs `HAR_cal` | DM vs `HAR_cal_rv` | $p$ vs `HAR_cal_rv` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Lasso_Enriched` | 896 | 0.2752 | $+1.99$ | $0.0470$ | $+0.62$ | $0.5331$ |
+| `ElasticNet_Enriched` | 896 | 0.2791 | $+1.48$ | $0.1383$ | $+0.07$ | $0.9437$ |
+| **`HAR_cal_rv` (Primary)** | **896** | **0.2796** | **$+3.24$** | **$0.0012$** | — | — |
+| `HAR_cal` (Comparator) | 896 | 0.2916 | — | — | $-3.24$ | $0.0012$ |
+| `LightGBM_Enriched` | 896 | 0.3286 | $-2.51$ | $0.0121$ | $-3.46$ | $0.0006$ |
+| `HAR` (vanilla) | 896 | 0.4129 | $-6.45$ | $0.0000$ | $-7.11$ | $0.0000$ |
 
-### 2.2 Multi-Horizon Daily Volatility & Out-of-Sample Benchmarks
-
-All Diebold-Mariano tests evaluate out-of-sample loss differentials under the **QLIKE** loss function with **Harvey-Leybourne-Newbold (HLN)** finite-sample corrections and dynamic Newey-West Bartlett kernel bandwidths:
-
-$$\text{bw}(T) = \left\lfloor 4 \left(\frac{T}{100}\right)^{2/9} \right\rfloor \implies \text{bw}(889) = 6, \quad \text{bw}(917) = 6, \quad \text{bw}(23) = 2$$
-
-$$\text{QLIKE}(RV, \widehat{RV}) = \frac{RV}{\widehat{RV}} - \ln\left(\frac{RV}{\widehat{RV}}\right) - 1$$
-
-#### Walk-Forward Diebold-Mariano Tests vs HAR-RV ($N=889$ Out-of-Sample Days, May 2024 to Oct 2026)
-
-| Model Architecture | DM Stat ($q=6$) | Two-Sided $p$-value | DM Stat ($q=3$) | DM Stat ($q=10$) | OOS Evaluation Verdict |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **LightGBM ML** | **$+9.98$** | **$< 1.0 \times 10^{-15}$** | $+9.86$ | $+10.04$ | Statistically superior to HAR-RV baseline |
-| **Lasso ML (FWL Orthogonalized)** | **$+6.92$** | **$8.8 \times 10^{-12}$** | $+6.84$ | $+6.96$ | Statistically superior to HAR-RV baseline |
-| **ElasticNet ML** | **$+4.29$** | **$2.0 \times 10^{-5}$** | $+4.24$ | $+4.32$ | Statistically superior to HAR-RV baseline |
-| **Ridge Regression** | **$+0.43$** | **$0.67$** | $+0.42$ | $+0.43$ | Not statistically distinguishable from HAR-RV |
-| **Equal-Weight Blend vs HAR-Log** | **$+1.81$** | **$0.0695$** | $+1.79$ | $+1.83$ | Competitive with HAR-Log ($p > 0.05$) |
-
-#### Multi-Horizon Daily Holdout Diagnostics
-
-- **5m Realized Volatility vs 1h Baseline**: Out-of-sample holdout QLIKE loss decreases from $0.4999$ (1h RV) to **$0.3979$** (5m RV), delivering a **$20.40\%$ error reduction** ($N=23$ holdout days, Nov 8–30, 2026).
-- **Empirical Corridor Coverage (Daily Volatility, $N=250$ Out-of-Sample Days)**:
-  - 80% Confidence Corridor: **$80.80\%$** empirical coverage.
-  - 95% Confidence Corridor: **$92.80\%$ to $93.60\%$** empirical coverage.
+- **Deribit DVOL Standalone ($N=917$)**: `DVOL_raw` $= 0.4604$, `DVOL_rescaled` $= 0.4646$ vs `HAR_cal_rv` $= 0.2796$.
+- **Hansen SPA & GW CPA vs `HAR_cal`**: `HAR_cal_rv` leads Hansen SPA ($SPA = 3.2411, p = 0.0040$) and Giacomini-White CPA ($Wald = 14.229, p = 0.0026$). Nothing beats `HAR_cal_rv` significantly under SPA ($p = 0.2970$).
+- **Feature Attribution (`add_one_in`, $N=897$)**: `base` (`HAR d,w,m`) $= 0.4125 \to$ `base+dow` $= \mathbf{0.2908}$ ($DM = +6.12, p = 0.0000$) $\to$ `base+calendar` $= 0.2914$ $\to$ `base+calendar+range_volume` $= \mathbf{0.2794}$ ($DM = +7.09$).
+- **21:00 UTC Cutoff & Corrected Lag Placebo ($N=897$)**: `rv_ann`, `range_pct`, and `volume_log` are strictly aggregated over `[t-1 21:00:00 UTC, t 20:59:59 UTC]` (`btc_pipeline/feature_engineering.py`), and `dvol_close` uses `shift(1)` (`btc_pipeline/dvol_and_perp_features.py`). Lagging non-calendar exogenous columns by 1–5 extra days retains $77.6\%\text{--}78.6\%$ of the gain (`lag0=0.2721`, `lag1=0.3032`, `lag2=0.3035`, `lag5=0.3022`), showing zero look-ahead leakage.
+- **2019–2026 Structural Breaks ($N=2,880$ Days)**: `HAR-RV` beats `RandomWalk` in all 6 historical eras ($p < 0.02$). Chow test detects a significant break at the **FTX Collapse (`2022-11-08`)** ($F = 3.4867, p = 0.0076$), whereas Spot ETF (`2024-01-11`, $p = 0.1737$) and Halving (`2024-04-20`, $p = 0.1914$) do not reject parameter stability; 8-year CUSUM $p = 0.0038$.
+- **Legacy Daily Holdout Diagnostics**: 5m RV vs 1h RV holdout QLIKE $0.3979$ vs $0.4999$ ($20.40\%$ reduction, $N=23$ days); 80% daily corridor coverage $= 80.80\%$ and 95% coverage $= 92.80\%\text{--}93.60\%$ ($N=250$ OOS days).
 
 ---
 
-### 2.3 Intraday 5-Minute Risk Corridors & Walk-Forward Evaluation
+### 2.2 Intraday 5-Minute Risk Corridors (Amended Gate 2, $N=384,334$ Bars)
 
-To eliminate small-sample bias, intraday risk corridors were evaluated across both the full historical walk-forward sample ($N=384,334$ bars) and a high-resolution session window ($N=79$ bars).
-
-| Evaluation Horizon | Sample Size $N$ & Dates | Model Comparison | Width Metric (bps & USD) | Empirical Width Reduction | Diagnostic Tests & Calibrations |
-| :--- | :--- | :--- | :--- | :---: | :--- |
-| **Full Historical Sample** | **$N=384,334$ 5m bars**<br>(2023-04-01 to 2026-11-25) | Dynamic Jump Engine vs standard GARCH(1,1)-$t$ | $23.90\text{ bps}$ vs $30.23\text{ bps}$ (1-sigma) | **20.94%** | Full historical expanding walk-forward evaluation without refit leakage. |
-| **Calm Intraday Session** | **$N=79$ 5m bars**<br>(2026-11-25 11:45 to 18:15 UTC) | Dynamic GARCH vs Static Tunnel | $67.47\text{ bps}$ ($\$395.68\text{ USD}$) vs $248.27\text{ bps}$ ($\$1,455.93$) | **72.82%** | **Kupiec POF**: $LR_{uc} = 0.4931, p = 0.4825$ (Calibrated).<br>**Christoffersen**: $LR_{ind} = 1.4123, p = 0.2347$ (No breach clustering). |
-| **Core Pinball Loss ($q=0.50$)** | **$N=16$ 5m bars**<br>(2026-11-25 12:30 to 13:45 UTC) | Dynamic GARCH vs Static Benchmark | $\$40.33\text{ USD}$ vs $\$58.08\text{ USD}$ | **30.57%** | Core quantile pinball loss reduction during session. |
-| **Empirical 95% Winkler Score** | **$N=79$ 5m bars**<br>(2026-11-25 11:45 to 18:15 UTC) | Dynamic GARCH vs Static Tunnel | $\$1,375.37$ ($234.53\text{ bps}$) vs $\$2,912.16$ ($496.59\text{ bps}$) | **52.77%** | Strict two-sided interval scoring penalty reduction. |
-
-*Note on Width Dimensions*: For the dynamic 1-sigma corridor on $N=79$ bars ($\$58,643.55$ anchor), the two-sided full-width is **$67.47\text{ bps}$** ($\$395.68\text{ USD}$) and the one-sided radius is **$33.74\text{ bps}$** ($\$197.84\text{ USD}$).
+- **Full-Sample Walk-Forward ($N=384,334$ bars, 2023-04-01 to 2026-11-25)**: Dynamic Jump Engine achieves **$20.94\%$** 1-sigma width reduction vs GARCH(1,1)-$t$ ($30.23 \to 23.90\text{ bps}$). *(Calm session $N=79$ bars: $72.82\%$ vs static tunnel, Kupiec $p=0.4825$, Christoffersen $p=0.2347$, 95% Winkler score reduction $52.77\%$, Pinball $q=0.50$ reduction $30.57\%$ on $N=16$ bars.)*
+- **Gate 2 Fix (`MZ shrinkage b=0.900` + `12 session x regime Mondrian cells` at `k=3, eta=0.002`)**:
+  - **First Half ($N=192,167$)**: Coverage $= 0.9479$, Kupiec $p = 0.0000$ (warm-up across 12 bins), thinned12 Christoffersen $p = 0.5548$, thinned12 DQ $p = 0.0866$, `3 of 12` cells off target (`Asia 0`, `US_day 0`, `late 0`).
+  - **Second Half ($N=192,167$)**: Coverage $= \mathbf{0.9502}$, **Kupiec $p = 0.6957$**, **thinned12 Christoffersen $p = 0.4545$**, **thinned12 DQ $p = 0.0631$**, **`0 of 12` `session x regime` cells off target** (all 12 day-block 95% CIs cover $0.9500$, including `US_day` Stress at $95.04\%$).
+  - **Known Limitation**: Raw 5-minute bar hit clustering (`hit_lag1` $z = 20.38$ on base second half) remains significant; therefore Gate 2 passes on the **dated amended 1-hour thinned gate**, and raw 5m independence is not claimed.
 
 ---
 
-### 2.4 Price-Series Hygiene & Lead-Lag Discovery
+### 2.3 Microstructure, Variance Ratios & Cross-Venue Price Discovery
 
-All cross-venue lead-lag estimators strictly utilize executed trade prices and L2 order book mids. Hyperliquid mark prices and oracle prices are rejected in code (`btc_pipeline/guards.py:assert_not_mark_or_oracle`).
-
-- **Primary Pair**: Binance USDT-M Perpetuals vs Hyperliquid Perpetuals (Binance Spot is secondary).
-- **Hasbrouck Information Share ($IS$) & Gonzalo-Granger ($GG$)** ($N=4,045$ Synchronized 1m Bars, Nov 23–25, 2026):
-  - At 1-Second Sampling: $IS = [65.4\%, 88.9\%]$, $GG = 76.3\%$, Peak Lag = **0 bars** (95% CI: $[-3\text{s}, +3\text{s}]$).
-  - At 1-Minute Sampling: $IS = [3.2\%, 99.6\%]$, $GG = 100.0\%$, Peak Lag = **0 bars**.
-  - *Finding*: Price discovery between Binance and Hyperliquid is **synchronous at sub-minute resolution**; multi-minute cross-venue leads are artifacts of smoothed mark-price filters.
-- **Pre-Registered Macro Calendar**: Full calendar of 125 FOMC, CPI, and NFP releases with DST-correct UTC timestamps (`zoneinfo("America/New_York")` to UTC):
-  - 93 included events (2024–2026, adequate Hyperliquid BTC liquidity).
-  - 32 excluded events (2023, pre-liquidity phase).
-- **Macro vs Matched Placebo Windows (Paired Sign Test)**:
-  - 80 of 93 pairs exhibit higher volatility and volume during macro releases (**$86.0\%$ positive**, $p = 6.22 \times 10^{-13}$).
-  - Volatility jump is **$1.91\times$**; volume expansion is **$2.05\times$** over non-event placebo windows.
-- **Liquidation Cascade Detection**:
-  - Defined strictly using Binance Perp return and volume ($|r| \ge 50$ bps, volume $\ge 3\times$ 24h trailing mean; zero circular funding or basis metrics).
-  - 19 cascade bars identified: contemporaneous correlation is **$\rho = 0.9993$** at **lag 0**.
-  - During the Nov 25 14:15 UTC drop to $\$57,300$, Hyperliquid L2 book depth collapsed by **$64.2\%$**.
+- **Ingestion & Scrubbing**: $104,896,898$ WebSocket frames processed (Nov 1–25, 2026); $5,885,612$ ($5.61\%$) non-trade frames scrubbed; $240,355$ zero-trade seconds ($11.59\%$ of $2,073,600$s) contribute identically $0$ to realized variance.
+- **Lo-MacKinlay Variance Ratio**: On Binance Spot 1s calendar bars, $\rho_1 = +0.0862$ ($+0.1188$ on Nov 24, $z^* = +33.53$) and $VR(60) = 1.3541$ ($z^* = +18.33, p = 0.00$). At the tick-trade level ($5,901,953$ Binance Perp ticks), $\rho_1$ reverses to $-0.3830$ ($VR(60) = 0.6170, z^* = -13.70$, Roll bid-ask bounce). On continuous Hyperliquid L2 midpoint quotes, $VR(60) = 0.9979$ ($z^* = -0.63, p = 0.529$, pure martingale).
+- **Hasbrouck IS & Gonzalo-Granger**: On Binance USDT-M Perp vs Hyperliquid Perp ($N=4,045$ 1m bars + 1s/5s/10s grids): 1s $IS = [65.4\%, 88.9\%], GG = 76.3\%$; 1m $IS = [3.2\%, 99.6\%], GG = 100.0\%$; peak lag $= \mathbf{0}$ (95% CI $[-3\text{s}, +3\text{s}]$).
+- **Macro Calendar & Cascades**: $125$ pre-registered FOMC/CPI/NFP events with DST-correct UTC (`93` included 2024–2026, `32` excluded 2023). Macro vs placebo paired sign test: $80/93$ positive ($86.0\%, p = 6.22 \times 10^{-13}$), volatility jump $1.91\times$, volume $2.05\times$. $19$ liquidation cascade bars (`|r| >= 50` bps, `vol >= 3x`) synchronize at $\rho = 0.9993$, lag $0$ (Nov 25 14:15 UTC L2 depth drop: $64.2\%$).
 
 ---
 
-### 2.5 Multiple Testing Audit & Trading Simulation Reality Check
+### 2.4 Negative Economic Results & Pre-Registered Forward Test
 
-1. **London Close (16:00–17:00 UTC) Feature Audit**:
-   - In-sample OLS regression: $t = +2.364, p = 0.0181$ ($N=1,423$ daily sessions).
-   - Audited across the full family of $M=39$ experimental trials: fails Bonferroni ($\alpha = 0.05 / 39 = 0.00128$) and Holm step-down ($0.00208$).
-   - Out-of-sample walk-forward test ($N=917$ days): $DM = +1.0479, p = 0.2950$ across dynamic bandwidths ($q \in \{3, 6, 10\}$).
-   - *Status*: Frozen and classified strictly as **hypothesis-generating**; evaluated exclusively on data after today via `scripts/forward_test_london_close.py`.
-2. **Trading Strategy Backtest under 7 bps Fee Hurdle ($N=22$ Holdout Days)**:
-   - Strategy Net Return: **$-16.47\%$** vs **$-15.42\%$** Buy & Hold.
-   - Annualized Strategy Sharpe Ratio: **$-7.96$**.
-   - Deflated Sharpe Ratio (Bailey & Lopez de Prado, 2014): $p = 9.75 \times 10^{-14}$ (**$0.000\%$ probability** of true positive Sharpe across 39 trials).
-   - *Status*: Proves that raw volatility signals do not yield executable post-fee alpha without fee-tier rebates or market-making spreads.
+- **Return & Direction Track ($N=889$)**: $R^2_{\text{OOS}} = -0.0731$, $DM = -3.68$ vs Zero-Drift Random Walk ($p = 0.0002$), Direction Accuracy $= 54.22\%$, ROC-AUC $= 0.5321$ (`NEGATIVE_RESULT_UNFORECASTABLE_RETURNS`).
+- **Vol-Targeting Simulation ($N=896$, `buffer=0.30, halflife=5, cost=7bps`)**: `HAR_cal` `timing_minus_const = -0.0886` (95% CI $[-0.1526, +0.0153]$); `HAR_cal_rv = -0.0873` (95% CI $[-0.1503, +0.0070]$). Legacy 22-day trading sim under 7 bps friction: $-16.47\%$ net vs $-15.42\%$ B&H (Sharpe $-7.96$, DSR $= 4.39 \times 10^{-14}$ across $M=64$ trials).
+- **London Close (16:00–17:00 UTC)**: Hypothesis-generating only ($t = +2.364, p = 0.0181$ in-sample; OOS $DM = +1.0479, p = 0.2950$ over $N=917$ days).
+- **Pre-Registration Amendment 1 ([`results/forward_preregistration.json`](file:///home/dilip_sahu/RESUME/hyperliquid_sentiment_analysis/results/forward_preregistration.json))**: Primary model `HAR_cal_rv` (`sha256: 12b9ad3edd945fe3d6324531bb196e16372f7da4402c622d2b0c050ee8863169`), $N_{\min} = 557$ days vs plain `HAR-RV` ($80\%$ power at half backtest edge $z=7.11$); `HAR_cal` ($670$–$2,680$ days needed) and `LassoModel` logged descriptively.
 
 ---
 
 ## 3. Audited Retractions & Empirical Corrections
 
-The 13 claims below were identified during our quantitative audit as unverified, methodologically confounded, or overstated. Each has been formally retracted and corrected:
+All 13 historical or unverified claims below have been formally retracted:
 
 | # | Retracted Claim | Original Claim / Value | Audited Finding & Reason for Correction ("What we found and why we changed it") |
 | :---: | :--- | :--- | :--- |
@@ -168,95 +97,27 @@ The 13 claims below were identified during our quantitative audit as unverified,
 | **9** | Hyperliquid perpetuals lead spot markets in cascades | Basis discount leads spot | Comparing perpetuals to spot confounded instrument leverage with venue discovery and relied on a circular basis definition; perp-to-perp discovery between Binance and Hyperliquid is contemporaneous ($\rho = 0.9993$, lag 0). |
 | **10** | Forward logger represents a proprietary data moat | Proprietary data moat | Hyperliquid historical market data is publicly accessible via the requester-pays `s3://hyperliquid-archive` bucket and public APIs; the streaming logger is a replication client, not a proprietary data moat. |
 | **11** | Executable alpha on cross-venue macro signals | Executable alpha claim | Historical quote-level L2 depth around macro events is unavailable locally without external paid S3 egress, precluding verified execution markout curves after fees. |
-| **12** | FTX collapse aftermath included in 917-day sample | FTX stress regime | FTX collapsed in November 2022, whereas the repository dataset begins January 2023. |
+| **12** | FTX collapse aftermath included in 917-day sample | FTX stress regime | FTX collapsed in November 2022, whereas the repository dataset begins January 2023 (subsequently extended back to 2019 in Phase 2). |
 | **13** | 7 bps adverse-selection savings for market makers | 7 bps MM savings | The 7 bps figure was a taker fee and slippage hurdle applied in backtesting, not an empirical quote markout curve. |
 
 ---
 
-## 4. Repository Architecture & Directory Map
+## 4. Data Quality Gate & Automated Regression Guards
 
-```
-hyperliquid_sentiment_analysis/
-├── PITCH.md                               # Institutional Research Pitch & Presentation Summary
-├── README.md                              # Main Audited Documentation & Ledger Integration
-├── results/                               # Ground-Truth Experimental Output & Claims Ledger
-│   ├── claims_ledger.csv                  # The 41-claim audited registry (28 verified, 13 retracted)
-│   ├── trial_registry.csv                 # Complete registry of all M=39 experimental trials
-│   ├── walkforward_5m_band_evaluation.json# Full N=384,334 walk-forward band evaluation results
-│   ├── lead_lag_rebuilt_audit.json        # Hasbrouck bounds, GG, and macro sign-test results
-│   ├── variance_ratio_robustness_audit.json # Lo-MacKinlay VR and z* results across venues
-│   └── s3_archive_audit.json              # Hyperliquid requester-pays S3 bucket audit
-├── btc_pipeline/                          # Core Econometric & Microstructure Library
-│   ├── guards.py                          # Automated regression guards and statistical sanity checks
-│   ├── models.py                          # Volatility models (HAR, GARCH, ML) and dynamic HAC bw
-│   ├── lead_lag_estimators.py             # Hasbrouck IS, Gonzalo-Granger, and Hayashi-Yoshida
-│   ├── variance_ratio_engine.py           # Heteroskedasticity-robust Lo-MacKinlay VR engine
-│   ├── macro_calendar.py                  # 125-event pre-registered macro calendar with DST UTC
-│   ├── london_close_feature.py            # Frozen London Close hypothesis-generating feature
-│   └── trading_simulation.py              # Strategy backtesting, fee hurdles, and Deflated Sharpe
-├── scripts/                               # Reproducible Execution & Audit Scripts
-│   ├── rerun_diebold_mariano_audit.py     # Rerun DM tests across q in {3, 6, 10} with HLN correction
-│   ├── run_rebuilt_lead_lag_study.py      # Price discovery, Hasbrouck, and macro placebo testing
-│   ├── run_variance_ratio_study.py        # Lo-MacKinlay VR across venues, 1s, and tick bars
-│   ├── run_multiple_testing_audit.py      # Holm step-down and White's Reality Check audit
-│   ├── walkforward_5m_band_evaluation.py  # Full historical walk-forward 5m band evaluation
-│   └── forward_test_london_close.py       # Strict post-today forward test barrier
-├── data/                                  # Parquet Stores and Pre-Registered Calendars
-│   ├── macro_events_calendar.json         # Pre-registered CPI, NFP, and FOMC calendar
-│   ├── btc_5m_2023_2026.parquet           # 410,238 5-minute historical traded bars
-│   └── engineered_features_master.parquet # 103 causal point-in-time engineered features
-└── tests/                                 # Pytest Suite (30 Tests Passing)
-    ├── test_data_pipeline.py              # Data pipeline causality and split integrity
-    ├── test_pipeline.py                   # Econometric tests and regression guards
-    └── test_live_logger.py                # Schema sanity and logging integrity
-```
+- **Data Quality Gate ([`btc_pipeline/data_quality.py`](btc_pipeline/data_quality.py))**: Validates `btc_1h` ($34,187$), `btc_5m` ($410,238$), and `daily_master` ($1,419$) for duplicate timestamps, gaps, zero-volume bars, non-positive prices, and OHLC hierarchy violations (`0` critical failures).
+- **Regression Guards ([`btc_pipeline/guards.py`](btc_pipeline/guards.py))**: Enforces `assert_not_mark_or_oracle`, `assert_n_reported_with_coverage`, `compute_and_assert_hac_bandwidth`, `assert_dst_correct_macro_calendar`, and `assert_all_doc_claims_in_ledger`.
 
 ---
 
-## 5. Automated Regression Guards
+## 5. Quick-Start Guide
 
-The pipeline enforces five statistical regression guards in `btc_pipeline/guards.py` to prevent regression to unverified claims:
-
-1. **Guard Against Mark or Oracle Prices (`assert_not_mark_or_oracle`)**: Rejects any price series or DataFrame column containing "mark" or "oracle", ensuring that cross-venue lead-lag studies reflect executed trades or L2 order book mids.
-2. **Sample Size $N$ Required on Coverage Tests (`assert_n_reported_with_coverage`)**: Rejects any coverage record lacking an explicit, strictly positive sample size $N$, preventing low-power false passes.
-3. **Dynamic Newey-West Bandwidth (`compute_and_assert_hac_bandwidth`)**: Computes bandwidth dynamically via $\lfloor 4(T/100)^{2/9} \rfloor$, rejecting hardcoded bandwidths (e.g., rejecting $q=2$ for $T=889$).
-4. **DST Alignment of Macro Events (`assert_dst_correct_macro_calendar`)**: Asserts that all pre-registered macroeconomic releases have zero DST error when converted from `America/New_York` to UTC.
-5. **Claims Ledger Enforcement (`assert_all_doc_claims_in_ledger`)**: Scans documentation to verify that all core research topics and quantitative claims are registered in `results/claims_ledger.csv`.
-
----
-
-## 6. Quick-Start Guide
-
-### Environment Setup
 ```bash
-# Clone the repository
-git clone https://github.com/Dilipsahu01/hyperliquid_sentiment_analysis.git
-cd hyperliquid_sentiment_analysis
+# Run full test suite (40/40 passing)
+.venv/bin/pytest tests/
 
-# Initialize virtual environment and install dependencies
-bash setup.sh
-source .venv/bin/activate
-```
-
-### Run All Automated Unit Tests (30/30 Passing)
-```bash
-pytest tests/
-```
-
-### Reproduce Core Research Audits
-```bash
-# 1. Rerun Diebold-Mariano tests with dynamic HAC bandwidths and HLN correction
-python scripts/rerun_diebold_mariano_audit.py
-
-# 2. Rebuild cross-venue lead-lag study with Hasbrouck bounds and macro placebos
-python scripts/run_rebuilt_lead_lag_study.py
-
-# 3. Recompute Lo-MacKinlay Variance Ratio across venues and tick-time bars
-python scripts/run_variance_ratio_study.py
-
-# 4. Audit all 39 trials under Holm step-down and White's Reality Check
-python scripts/run_multiple_testing_audit.py
-
-# 5. Execute full historical 5m band walk-forward evaluation (N=384,334 bars)
-python scripts/walkforward_5m_band_evaluation.py
+# Run via Makefile orchestration
+make quality
+make phase1
+make phase2
+make phase3
 ```

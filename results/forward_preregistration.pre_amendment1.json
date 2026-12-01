@@ -1,0 +1,17 @@
+{
+  "preregistered_utc": "2026-12-01T00:00:00Z",
+  "model_config": {
+    "model_family": "LassoModel",
+    "alpha": 0.005,
+    "features": "phase2_daily_dvol_funding_basis_harq_shar_macro",
+    "target": "target_rv_next",
+    "cutoff_utc": "21:00"
+  },
+  "model_config_sha256": "f015cc8d78181e6ece1695e9cfde5a5ecb3e5ac419457edd51bb67a0bb3c48dd",
+  "minimum_sample_size_days": 124,
+  "pass_fail_rule": "Model passes forward test iff HLN-corrected DM vs HAR-RV p < 0.05 AND HLN-corrected DM vs Deribit_DVOL p < 0.05 on QLIKE over N >= N_min.",
+  "stage_gate_1_daily_passed": true,
+  "stage_gate_2_bands_passed": false,
+  "stage_gate_3_promoted_to_live_forward": false,
+  "promotion_status": "HELD_AT_GATE_2_CONDITIONAL_BAND_INDEPENDENCE_REQUIRED"
+}

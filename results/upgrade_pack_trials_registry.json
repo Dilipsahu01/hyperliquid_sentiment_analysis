@@ -1,0 +1,322 @@
+[
+  {
+    "name": 1,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 2,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 3,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 4,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 5,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 6,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 7,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 8,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 9,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 10,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 11,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 12,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 13,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 14,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 15,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 16,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 17,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 18,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 19,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 20,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 21,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 22,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 23,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 24,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 25,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 26,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 27,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 28,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 29,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 30,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 31,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 32,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 33,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 34,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 35,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 36,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 37,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 38,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": 39,
+    "note": "legacy_39",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "baseline_HAR",
+    "note": "added in upgrade_pack.run_baselines",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "baseline_DVOL_rescaled",
+    "note": "added in upgrade_pack.run_baselines",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "baseline_HAR_DVOL",
+    "note": "added in upgrade_pack.run_baselines",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "baseline_HARX_full",
+    "note": "added in upgrade_pack.run_baselines",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "baseline_DVOL_raw",
+    "note": "added in upgrade_pack.run_baselines",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "ablate_minus_dvol",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "ablate_minus_funding_basis",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "ablate_minus_macro",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "ablate_minus_harq_shar",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "vol_target_buffer_halflife_tuned",
+    "note": "grid 6x3, pre-holdout only",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_mondrian_k3_eta0.002",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_mondrian_k3_eta0.005",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_mondrian_k3_eta0.01",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_mondrian_k5_eta0.002",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_mondrian_k5_eta0.005",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_mondrian_k5_eta0.01",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_final_base",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_final_+us_open",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_final_+recent_miss",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_final_+both",
+    "note": "",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "rebench_HAR_cal",
+    "note": "added in followup4",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "rebench_HAR_cal_rv",
+    "note": "added in followup4",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "ablate_dow_only",
+    "note": "added in followup4",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "ablate_events_only",
+    "note": "added in followup4",
+    "date": "2026-12-01"
+  },
+  {
+    "name": "gate2_session_x_regime_bins",
+    "note": "",
+    "date": "2026-12-01"
+  }
+]
