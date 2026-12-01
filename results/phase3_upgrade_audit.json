@@ -1,0 +1,104 @@
+{
+  "git_commit": "0d35a20",
+  "return_direction_track": {
+    "track": "Separate_Return_And_Direction_Track",
+    "baseline": "Zero_Drift_Random_Walk",
+    "n_oos_days": 889,
+    "return_r2_oos": -0.073135,
+    "return_dm_vs_zero_drift": -3.6787,
+    "return_dm_p_value": 0.000248,
+    "direction_accuracy": 0.5422,
+    "direction_roc_auc": 0.5321,
+    "beats_zero_drift_5pct": false,
+    "verdict": "NEGATIVE_RESULT_UNFORECASTABLE_RETURNS"
+  },
+  "walk_forward_discipline": {
+    "n_oos_days": 882,
+    "expanding_nested_qlike": 0.261551,
+    "rolling_500d_nested_qlike": 0.263975,
+    "dm_expanding_vs_rolling": 0.6371,
+    "p_expanding_vs_rolling": 0.524242,
+    "purged_5d_horizon_embargo5_qlike": 0.159977,
+    "nested_alphas_selected_unique": [
+      0.03
+    ],
+    "publish_lag_audit": {
+      "all_rules_verified": true,
+      "rules": [
+        {
+          "source": "BTC_1h_Spot_RV",
+          "cutoff_utc": "21:00 UTC",
+          "rule": "Strictly bars with open_time < 21:00 UTC",
+          "verified": true
+        },
+        {
+          "source": "Deribit_DVOL",
+          "cutoff_utc": "00:00 UTC (t-1)",
+          "rule": "Lagged 1 full day (dvol_close.shift(1))",
+          "verified": true
+        },
+        {
+          "source": "Binance_Funding_8h",
+          "cutoff_utc": "21:00 UTC",
+          "rule": "Settlements at 00:00, 08:00, 16:00 UTC (all < 21:00 UTC)",
+          "verified": true
+        },
+        {
+          "source": "US_Equities_Macro",
+          "cutoff_utc": "21:00 UTC (16:00 ET)",
+          "rule": "Aligned to US cash close; lagged features only",
+          "verified": true
+        },
+        {
+          "source": "Fear_And_Greed",
+          "cutoff_utc": "00:00 UTC",
+          "rule": "Published daily 00:00 UTC (< 21:00 UTC cutoff)",
+          "verified": true
+        }
+      ]
+    }
+  },
+  "vol_targeting_simulation": {
+    "har_rv": {
+      "n_days": 889,
+      "net_cumulative_return": -0.1213,
+      "annualized_sharpe": 0.0518,
+      "certainty_equivalent_ann": -0.1993,
+      "ce_gain_vs_bh": -0.0035,
+      "avg_daily_turnover": 0.0711,
+      "annualized_turnover": 25.97,
+      "avg_leverage": 0.9041,
+      "bh_sharpe": 0.2326,
+      "bh_certainty_equivalent_ann": -0.1959
+    },
+    "lasso_enriched": {
+      "n_days": 889,
+      "net_cumulative_return": -0.2642,
+      "annualized_sharpe": -0.0969,
+      "certainty_equivalent_ann": -0.2979,
+      "ce_gain_vs_bh": -0.102,
+      "avg_daily_turnover": 0.2732,
+      "annualized_turnover": 99.72,
+      "avg_leverage": 1.1081,
+      "bh_sharpe": 0.2326,
+      "bh_certainty_equivalent_ann": -0.1959
+    }
+  },
+  "forward_preregistration": {
+    "preregistered_utc": "2026-12-01T00:00:00Z",
+    "model_config": {
+      "model_family": "LassoModel",
+      "alpha": 0.005,
+      "features": "phase2_daily_dvol_funding_basis_harq_shar_macro",
+      "target": "target_rv_next",
+      "cutoff_utc": "21:00"
+    },
+    "model_config_sha256": "f015cc8d78181e6ece1695e9cfde5a5ecb3e5ac419457edd51bb67a0bb3c48dd",
+    "minimum_sample_size_days": 124,
+    "pass_fail_rule": "Model passes forward test iff HLN-corrected DM vs HAR-RV p < 0.05 AND HLN-corrected DM vs Deribit_DVOL p < 0.05 on QLIKE over N >= N_min.",
+    "stage_gate_1_daily_passed": true,
+    "stage_gate_2_bands_passed": false,
+    "stage_gate_3_promoted_to_live_forward": false,
+    "promotion_status": "HELD_AT_GATE_2_CONDITIONAL_BAND_INDEPENDENCE_REQUIRED"
+  }
+}

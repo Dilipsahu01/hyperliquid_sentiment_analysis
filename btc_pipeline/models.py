@@ -24,7 +24,7 @@ def get_feature_columns(df: pd.DataFrame) -> list:
         "cutoff_date", "date", "open", "high", "low", "close", "volume", "trades",
         "target_rv_ann_next", "target_rv_next", "target_range_next", "target_dir_next", "target_weekend_to_mon"
     }
-    return [c for c in df.columns if c not in exclude]
+    return [c for c in df.columns if c not in exclude and not c.startswith("target_")]
 
 
 def qlike_loss(y_true_var: np.ndarray, y_pred_var: np.ndarray) -> np.ndarray:

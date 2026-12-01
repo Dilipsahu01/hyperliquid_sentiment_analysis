@@ -1,0 +1,228 @@
+{
+  "git_commit": "0d35a20",
+  "dvol_and_enriched_comparison": {
+    "n_oos_days": 889,
+    "models": {
+      "HAR-RV": {
+        "mean_qlike": 0.419442,
+        "dm_vs_har_rv": 0.0,
+        "p_vs_har_rv": 1.0,
+        "dm_vs_dvol": 2.8095,
+        "p_vs_dvol": 0.005071
+      },
+      "HARQ": {
+        "mean_qlike": 0.409038,
+        "dm_vs_har_rv": 2.5456,
+        "p_vs_har_rv": 0.011077,
+        "dm_vs_dvol": 3.2117,
+        "p_vs_dvol": 0.001367
+      },
+      "Deribit_DVOL": {
+        "mean_qlike": 0.452255,
+        "dm_vs_har_rv": -2.8095,
+        "p_vs_har_rv": 0.005071,
+        "dm_vs_dvol": 0.0,
+        "p_vs_dvol": 1.0
+      },
+      "Lasso_Enriched": {
+        "mean_qlike": 0.273266,
+        "dm_vs_har_rv": 7.9871,
+        "p_vs_har_rv": 0.0,
+        "dm_vs_dvol": 8.5629,
+        "p_vs_dvol": 0.0
+      },
+      "ElasticNet_Enriched": {
+        "mean_qlike": 0.28575,
+        "dm_vs_har_rv": 6.0472,
+        "p_vs_har_rv": 0.0,
+        "dm_vs_dvol": 6.758,
+        "p_vs_dvol": 0.0
+      },
+      "LightGBM_Enriched": {
+        "mean_qlike": 0.322743,
+        "dm_vs_har_rv": 8.812,
+        "p_vs_har_rv": 0.0,
+        "dm_vs_dvol": 8.8308,
+        "p_vs_dvol": 0.0
+      }
+    },
+    "hansen_spa_vs_dvol": {
+      "spa_stat": 8.835734615107217,
+      "best_candidate": "LightGBM_Enriched",
+      "p_consistent": 0.0,
+      "p_lower": 0.0,
+      "p_upper": 0.0,
+      "n_candidates": 5,
+      "T": 889,
+      "n_boot": 500
+    },
+    "model_confidence_set_95": {
+      "alpha": 0.05,
+      "surviving_models": [
+        "ElasticNet_Enriched",
+        "Lasso_Enriched"
+      ],
+      "mcs_pvalues": {
+        "Deribit_DVOL": 0.0,
+        "HAR-RV": 0.0,
+        "HARQ": 0.0,
+        "LightGBM_Enriched": 0.008,
+        "ElasticNet_Enriched": 0.09,
+        "Lasso_Enriched": 1.0
+      },
+      "elimination_order": [
+        "Deribit_DVOL",
+        "HAR-RV",
+        "HARQ",
+        "LightGBM_Enriched",
+        "ElasticNet_Enriched",
+        "Lasso_Enriched"
+      ],
+      "T": 889,
+      "n_boot": 500
+    }
+  },
+  "structural_breaks_2019_2026": {
+    "total_days_2019_2026": 2880,
+    "era_evaluation_har_vs_rw": [
+      {
+        "era": "Pre_2020",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "N": 182,
+        "RandomWalk_qlike": 1.13885,
+        "HAR-RV_qlike": 0.53435,
+        "dm_stat": 2.4018,
+        "p_two_sided": 0.017328
+      },
+      {
+        "era": "2020_2021_Cycle",
+        "start": "2020-01-01",
+        "end": "2021-12-31",
+        "N": 730,
+        "RandomWalk_qlike": 0.66611,
+        "HAR-RV_qlike": 0.44273,
+        "dm_stat": 3.6935,
+        "p_two_sided": 0.000238
+      },
+      {
+        "era": "2022_FTX_Bear",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "N": 365,
+        "RandomWalk_qlike": 0.75309,
+        "HAR-RV_qlike": 0.47589,
+        "dm_stat": 3.2251,
+        "p_two_sided": 0.001373
+      },
+      {
+        "era": "2023_Recovery",
+        "start": "2023-01-01",
+        "end": "2024-01-10",
+        "N": 375,
+        "RandomWalk_qlike": 1.21042,
+        "HAR-RV_qlike": 0.68944,
+        "dm_stat": 3.7305,
+        "p_two_sided": 0.000221
+      },
+      {
+        "era": "2024_ETF_PreHalving",
+        "start": "2024-01-11",
+        "end": "2024-04-19",
+        "N": 100,
+        "RandomWalk_qlike": 0.71549,
+        "HAR-RV_qlike": 0.37609,
+        "dm_stat": 2.6516,
+        "p_two_sided": 0.009331
+      },
+      {
+        "era": "2024_2026_PostHalving",
+        "start": "2024-04-20",
+        "end": "2026-12-31",
+        "N": 943,
+        "RandomWalk_qlike": 0.84524,
+        "HAR-RV_qlike": 0.46654,
+        "dm_stat": 6.8455,
+        "p_two_sided": 0.0
+      }
+    ],
+    "chow_tests": {
+      "ftx_collapse_2022_11_08": {
+        "break_date": "2022-11-08",
+        "f_stat": 3.4867,
+        "p_value": 0.007561,
+        "n1": 1403,
+        "n2": 1477,
+        "break_detected_5pct": true
+      },
+      "spot_etf_2024_01_11": {
+        "break_date": "2024-01-11",
+        "f_stat": 1.5916,
+        "p_value": 0.173714,
+        "n1": 1832,
+        "n2": 1048,
+        "break_detected_5pct": false
+      },
+      "halving_2024_04_20": {
+        "break_date": "2024-04-20",
+        "f_stat": 1.5275,
+        "p_value": 0.191386,
+        "n1": 1932,
+        "n2": 948,
+        "break_detected_5pct": false
+      }
+    },
+    "cusum_stability": {
+      "cusum_stat": 1.7714,
+      "p_value": 0.003763,
+      "N": 2880,
+      "unstable_at_5pct": true
+    }
+  },
+  "intraday_seasonality_5m_audit": {
+    "N": 384334,
+    "crps_seasonality_ewma_bps": 6.682,
+    "seasonality_aci_95": {
+      "coverage": 0.95,
+      "mean_half_width_bps": 28.5741,
+      "kupiec_p": 0.992323,
+      "christoffersen_ind_p": 0.0,
+      "dq_p_value": 0.0,
+      "breakdown": {
+        "by_session": {
+          "Asia_00_07": {
+            "N": 128160,
+            "coverage": 0.9487,
+            "dq_p_value": 0.0
+          },
+          "London_08_15": {
+            "N": 128110,
+            "coverage": 0.9506,
+            "dq_p_value": 0.0
+          },
+          "NY_16_23": {
+            "N": 128064,
+            "coverage": 0.9507,
+            "dq_p_value": 0.0
+          }
+        },
+        "by_regime": {
+          "Calm_Bottom75": {
+            "N": 288250,
+            "coverage": 0.9422,
+            "dq_p_value": 0.0
+          },
+          "Stress_Top25": {
+            "N": 96084,
+            "coverage": 0.9735,
+            "dq_p_value": 0.0
+          }
+        }
+      }
+    }
+  },
+  "stage_gates_phase2": {
+    "gate_1_beats_dvol_and_har_rv": true,
+    "gate_2_seasonality_band_promotion": false
+  }
+}
